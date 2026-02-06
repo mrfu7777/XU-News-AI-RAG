@@ -204,7 +204,19 @@ def chat():
                 # or maybe just raw text?
                 try:
                     res_json = response.json()
-                    answer = res_json.get('output') or res_json.get('text') or str(res_json)
+                    # Try to find the answer in common keys
+                    answer = None
+                    if isinstance(res_json, dict):
+                         answer = res_json.get('output') or res_json.get('text') or res_json.get('answer') or res_json.get('response')
+
+                    # If answer is still None or it's a dict/list that got stringified by mistake
+                    if answer is None:
+                        # Check if the entire json is a dict with one key that looks like a response
+                        if isinstance(res_json, dict) and len(res_json) == 1:
+                             answer = list(res_json.values())[0]
+                        else:
+                             answer = str(res_json)
+
                     return jsonify({'answer': answer})
                 except:
                     # If not json, return text
