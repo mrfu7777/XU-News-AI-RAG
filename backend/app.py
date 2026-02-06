@@ -196,7 +196,8 @@ def chat():
             # But the user issue was n8n calling US.
             # So here we just send the payload.
             print(f"Proxying chat request to n8n: {n8n_url}")
-            response = requests.post(n8n_url, json={'question': question}, timeout=10) # Increased timeout
+            # n8n may call local models (Ollama) which can take longer.
+            response = requests.post(n8n_url, json={'question': question}, timeout=60)
 
             if response.status_code == 200:
                 # Expecting JSON like { "output": "answer..." } or { "text": "answer..." }

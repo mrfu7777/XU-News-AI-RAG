@@ -2,7 +2,7 @@ import axios from 'axios';
 
 const api = axios.create({
     baseURL: '/api', // Vite proxy handles this
-    timeout: 10000
+    timeout: 60000
 });
 
 // Request interceptor to add token
