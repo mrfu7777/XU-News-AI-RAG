@@ -42,6 +42,8 @@ def login():
     else:
         return jsonify({'error': 'Invalid credentials'}), 401
 
+# --- 重点修改开始 ---
+
 @app.route('/api/news/insert', methods=['POST'])
 @login_required
 def insert_news():
@@ -53,21 +55,24 @@ def insert_news():
     if not title or not content:
         return jsonify({'error': 'Title and content are required'}), 400
 
-    db = next(get_db())
+    # 【修改点 1】手动创建 Session
+    db = SessionLocal()
     try:
         new_article = NewsArticle(title=title, content=content, source=source)
         db.add(new_article)
         db.commit()
         db.refresh(new_article)
 
-        # Add to Vector Store
-        # We use the content for embedding
+        # Vector Store logic
         vector_store.add_document(content, new_article.id)
 
         return jsonify({'message': 'Article added successfully', 'id': new_article.id}), 201
     except Exception as e:
         db.rollback()
         return jsonify({'error': str(e)}), 500
+    finally:
+        # 【修改点 2】必须手动关闭！
+        db.close()
 
 @app.route('/api/news/search', methods=['POST'])
 @login_required
@@ -78,19 +83,16 @@ def search_news():
     if not query:
         return jsonify({'error': 'Query is required'}), 400
 
+    # 【修改点 3】查询也需要手动关闭
+    db = SessionLocal()
     try:
-        # Search Vector Store
-        # Returns list of (doc_id, score)
         results = vector_store.search(query, top_k=3)
-
         if not results:
              return jsonify([])
 
         doc_ids = [r[0] for r in results]
-        scores = {r[0]: r[1] for r in results} # Map ID -> Score
+        scores = {r[0]: r[1] for r in results}
 
-        # Fetch details from DB
-        db = next(get_db())
         articles = db.query(NewsArticle).filter(NewsArticle.id.in_(doc_ids)).all()
 
         response_data = []
@@ -104,26 +106,24 @@ def search_news():
                 'created_at': article.created_at.isoformat() if article.created_at else None
             })
 
-        # Sort by score (asc for L2 distance, which means closer/better)
         response_data.sort(key=lambda x: x['score'])
-
         return jsonify(response_data)
 
     except Exception as e:
         print(f"Local RAG error: {str(e)}")
-        # In case of fallback failure, we still want to return a 200 with an error message in chat
         return jsonify({'answer': f"Error during local search: {str(e)}"}), 200
+    finally:
+        db.close() # 别忘了关闭
 
 @app.route('/api/news/delete', methods=['POST'])
 @login_required
 def delete_news():
     data = request.json
     article_id = data.get('id')
-
     if not article_id:
         return jsonify({'error': 'ID is required'}), 400
 
-    db = next(get_db())
+    db = SessionLocal() # 创建
     try:
         article = db.query(NewsArticle).filter(NewsArticle.id == article_id).first()
         if not article:
@@ -132,8 +132,6 @@ def delete_news():
         db.delete(article)
         db.commit()
 
-        # Rebuild Vector Index
-        # This is a heavy operation but safe for MVP with limited data
         all_articles = db.query(NewsArticle).all()
         vector_store.rebuild_index(all_articles)
 
@@ -141,19 +139,22 @@ def delete_news():
     except Exception as e:
         db.rollback()
         return jsonify({'error': str(e)}), 500
+    finally:
+        db.close() # 关闭
 
 @app.route('/api/news/list', methods=['GET'])
 @login_required
 def list_news():
-    db = next(get_db())
+    db = SessionLocal() # 创建
     try:
-        # Descending order by created_at
         articles = db.query(NewsArticle).order_by(NewsArticle.created_at.desc()).all()
         return jsonify([a.to_dict() for a in articles])
     except Exception as e:
-        print(f"Local RAG error: {str(e)}")
-        # In case of fallback failure, we still want to return a 200 with an error message in chat
-        return jsonify({'answer': f"Error during local search: {str(e)}"}), 200
+        return jsonify({'error': str(e)}), 500
+    finally:
+        db.close() # 关闭
+
+# --- 重点修改结束 ---
 
 @app.route('/api/stats', methods=['GET'])
 # @login_required # Spec didn't explicitly demand auth for stats but implied. Let's keep it consistent.
