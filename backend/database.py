@@ -3,11 +3,13 @@ from sqlalchemy import create_engine, Column, Integer, String, Text, DateTime
 from sqlalchemy.orm import declarative_base, sessionmaker
 from sqlalchemy.sql import func
 
-# Ensure data directory exists
-os.makedirs('data', exist_ok=True)
+# Ensure data directory exists (anchored to backend/)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_DIR = os.path.join(BASE_DIR, 'data')
+os.makedirs(DATA_DIR, exist_ok=True)
 
 # SQLite setup
-DB_PATH = 'sqlite:///data/news.db'
+DB_PATH = f"sqlite:///{os.path.join(DATA_DIR, 'news.db')}"
 engine = create_engine(DB_PATH, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
