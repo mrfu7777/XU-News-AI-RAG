@@ -66,9 +66,10 @@
         <div v-if="activeTab === '3'" class="chat-container">
           <div class="chat-messages" ref="chatBoxRef">
             <div v-for="(msg, index) in chatMessages" :key="index" :class="['message', msg.role === 'user' ? 'user-msg' : 'ai-msg']">
-              <div class="message-content">
+              <div class="message-content" v-if="msg.role === 'user'">
                 {{ msg.content }}
               </div>
+              <div class="message-content" v-else v-html="renderMarkdown(msg.content)"></div>
             </div>
           </div>
           <div class="chat-input">
@@ -116,6 +117,7 @@ import { Document, PieChart, ChatLineRound } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import api from '../api'
 import axios from 'axios'
+import { marked } from 'marked'
 
 const router = useRouter()
 const activeTab = ref('1')
@@ -144,6 +146,10 @@ const handleSelect = (index) => {
   activeTab.value = index
   if (index === '1') fetchNews()
   if (index === '2') fetchStats()
+}
+
+const renderMarkdown = (text) => {
+  return marked(text || '')
 }
 
 const formatDate = (isoString) => {
@@ -307,6 +313,20 @@ onMounted(() => {
 .ai-msg .message-content {
   background-color: #fff;
   border: 1px solid #dcdfe6;
+}
+.ai-msg .message-content :deep(table) {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 10px 0;
+}
+.ai-msg .message-content :deep(th),
+.ai-msg .message-content :deep(td) {
+  border: 1px solid #ddd;
+  padding: 8px;
+}
+.ai-msg .message-content :deep(th) {
+  background-color: #f2f2f2;
+  text-align: left;
 }
 .logout-container {
   padding: 20px;
