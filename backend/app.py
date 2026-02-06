@@ -4,6 +4,8 @@ from database import init_db, get_db, NewsArticle
 from vector_store import vector_store
 from functools import wraps
 import os
+import requests
+import json
 
 app = Flask(__name__)
 CORS(app) # Enable CORS for frontend
@@ -108,7 +110,9 @@ def search_news():
         return jsonify(response_data)
 
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        print(f"Local RAG error: {str(e)}")
+        # In case of fallback failure, we still want to return a 200 with an error message in chat
+        return jsonify({'answer': f"Error during local search: {str(e)}"}), 200
 
 @app.route('/api/news/delete', methods=['POST'])
 @login_required
@@ -147,7 +151,9 @@ def list_news():
         articles = db.query(NewsArticle).order_by(NewsArticle.created_at.desc()).all()
         return jsonify([a.to_dict() for a in articles])
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        print(f"Local RAG error: {str(e)}")
+        # In case of fallback failure, we still want to return a 200 with an error message in chat
+        return jsonify({'answer': f"Error during local search: {str(e)}"}), 200
 
 @app.route('/api/stats', methods=['GET'])
 # @login_required # Spec didn't explicitly demand auth for stats but implied. Let's keep it consistent.
@@ -167,6 +173,78 @@ def get_stats():
         {'keyword': 'n8n', 'count': 15}
     ]
     return jsonify(stats)
+
+@app.route('/api/chat', methods=['POST'])
+@login_required
+def chat():
+    """
+    Proxy for n8n chat webhook.
+    Falls back to local RAG if n8n is unreachable or errors out (e.g. Auth error).
+    """
+    data = request.json
+    question = data.get('question')
+    n8n_url = data.get('n8n_url') # Frontend sends the configured URL
+
+    if not question:
+        return jsonify({'answer': 'Please ask a question.'}), 400
+
+    # 1. Try n8n if URL is provided
+    if n8n_url:
+        try:
+            # We call n8n from the backend, avoiding CORS issues
+            # We do NOT send our backend token to n8n unless n8n expects it for ITS auth.
+            # But the user issue was n8n calling US.
+            # So here we just send the payload.
+            print(f"Proxying chat request to n8n: {n8n_url}")
+            response = requests.post(n8n_url, json={'question': question}, timeout=10) # Increased timeout
+
+            if response.status_code == 200:
+                # Expecting JSON like { "output": "answer..." } or { "text": "answer..." }
+                # or maybe just raw text?
+                try:
+                    res_json = response.json()
+                    answer = res_json.get('output') or res_json.get('text') or str(res_json)
+                    return jsonify({'answer': answer})
+                except:
+                    # If not json, return text
+                    return jsonify({'answer': response.text})
+            else:
+                print(f"n8n returned status {response.status_code}: {response.text}")
+                # Fall through to local RAG
+        except Exception as e:
+            print(f"n8n connection failed: {str(e)}")
+            # Fall through to local RAG
+
+    # 2. Local RAG Fallback
+    print("Falling back to local RAG search")
+    try:
+        # Search Vector Store
+        results = vector_store.search(question, top_k=3)
+        if not results:
+             return jsonify({'answer': "I couldn't find any relevant news in the database (Local Search)."})
+
+        doc_ids = [r[0] for r in results]
+        db = next(get_db())
+        articles = db.query(NewsArticle).filter(NewsArticle.id.in_(doc_ids)).all()
+
+        if not articles:
+             return jsonify({'answer': "I couldn't find any relevant news in the database (Local Search)."})
+
+        # Construct a simple answer from the retrieved context
+        context_str = "\n\n".join([f"Title: {a.title}\nContent: {a.content}" for a in articles])
+
+        # Since we don't have an LLM here, we return the retrieved context as the "answer"
+        # clearly marking it as search results.
+        answer = f"I was unable to reach the AI agent, but here are the relevant news articles I found:\n\n"
+        for i, a in enumerate(articles):
+            answer += f"{i+1}. {a.title} (Source: {a.source})\n"
+
+        return jsonify({'answer': answer})
+
+    except Exception as e:
+        print(f"Local RAG error: {str(e)}")
+        # In case of fallback failure, we still want to return a 200 with an error message in chat
+        return jsonify({'answer': f"Error during local search: {str(e)}"}), 200
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5001, debug=True)

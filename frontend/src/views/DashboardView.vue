@@ -192,31 +192,16 @@ const sendMessage = async () => {
   scrollToBottom()
 
   try {
-    if (n8nWebhookUrl.value) {
-      // Call N8N Webhook
-      // Note: This assumes the n8n webhook returns a JSON with { "output": "answer text" } or similar
-      // Adjust according to actual n8n workflow output
-      const response = await axios.post(n8nWebhookUrl.value, { body: { question: text } })
-      // Assuming n8n returns the answer in a field called 'output' or 'text' or it's the body
-      const answer = response.data.output || response.data.text || JSON.stringify(response.data)
-      chatMessages.value.push({ role: 'ai', content: answer })
-    } else {
-      // Fallback: Call local search API for debugging
-      const response = await api.post('/news/search', { query: text })
-      const results = response.data
-      let answer = `I found these relevant articles:
+    // Call our Backend Proxy
+    // We send the n8n URL to the backend so it knows where to proxy
+    // If n8nWebhookUrl is empty, backend will just use local search
+    const response = await api.post('/chat', {
+        question: text,
+        n8n_url: n8nWebhookUrl.value
+    })
 
-`
-      if (results.length === 0) {
-        answer = "I couldn't find any relevant news in the database."
-      } else {
-        results.forEach((r, i) => {
-          answer += `${i+1}. ${r.title} (Score: ${r.score.toFixed(4)})
-`
-        })
-      }
-      chatMessages.value.push({ role: 'ai', content: answer })
-    }
+    const answer = response.data.answer
+    chatMessages.value.push({ role: 'ai', content: answer })
   } catch (error) {
     chatMessages.value.push({ role: 'ai', content: `Error: ${error.message}` })
   } finally {
