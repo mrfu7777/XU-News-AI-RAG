@@ -1,6 +1,6 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-from database import init_db, get_db, NewsArticle
+from database import init_db, get_db, SessionLocal, NewsArticle
 from vector_store import vector_store
 from functools import wraps
 import os
@@ -231,6 +231,9 @@ def chat():
 
     # 2. Local RAG Fallback
     print("Falling back to local RAG search")
+    
+    # 【修复】使用手动 Session 管理，防止连接泄露
+    db = SessionLocal() 
     try:
         # Search Vector Store
         results = vector_store.search(question, top_k=3)
@@ -238,17 +241,14 @@ def chat():
              return jsonify({'answer': "I couldn't find any relevant news in the database (Local Search)."})
 
         doc_ids = [r[0] for r in results]
-        db = next(get_db())
+        
+        # 直接使用 db 查询
         articles = db.query(NewsArticle).filter(NewsArticle.id.in_(doc_ids)).all()
 
         if not articles:
              return jsonify({'answer': "I couldn't find any relevant news in the database (Local Search)."})
 
-        # Construct a simple answer from the retrieved context
-        context_str = "\n\n".join([f"Title: {a.title}\nContent: {a.content}" for a in articles])
-
-        # Since we don't have an LLM here, we return the retrieved context as the "answer"
-        # clearly marking it as search results.
+        # Construct a simple answer
         answer = f"I was unable to reach the AI agent, but here are the relevant news articles I found:\n\n"
         for i, a in enumerate(articles):
             answer += f"{i+1}. {a.title} (Source: {a.source})\n"
@@ -259,6 +259,9 @@ def chat():
         print(f"Local RAG error: {str(e)}")
         # In case of fallback failure, we still want to return a 200 with an error message in chat
         return jsonify({'answer': f"Error during local search: {str(e)}"}), 200
+    finally:
+        # 【关键】必须关闭连接！
+        db.close()
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5001, debug=True)
