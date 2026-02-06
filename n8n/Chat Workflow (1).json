@@ -1,0 +1,251 @@
+{
+  "name": "Chat Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chat",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "b1b2b98f-4ae8-499c-bae2-040db363547a",
+      "name": "Webhook",
+      "position": [
+        -720,
+        96
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "webhookId": "9416566c-e2a6-48b9-be3d-9762e4413a70"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.results && $json.results[0] ? $json.results[0].score : 0 }}",
+              "operation": "larger",
+              "value2": 0.6
+            }
+          ]
+        }
+      },
+      "id": "cc513528-4c84-435c-b0f0-af56852c4b2f",
+      "name": "If",
+      "position": [
+        -320,
+        112
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "context",
+              "name": "context",
+              "type": "string",
+              "value": "={{ $json.results[0].text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ec417e1e-0901-4b56-94e6-5007e6b340b8",
+      "name": "Set Local Context",
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "context",
+              "name": "context",
+              "type": "string",
+              "value": "={{ $json.organic[0].snippet }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "14e8bd85-4a0f-42b5-95d1-e5fe49751f79",
+      "name": "Set Web Context",
+      "position": [
+        128,
+        208
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5000/api/news/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"query\": \"={{ $('Webhook').item.json.body.question }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -512,
+        96
+      ],
+      "id": "3f982d3f-8179-474c-8b1f-512742f1fd3c",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Z0nrLrxv2jDrLosS",
+          "name": "ragtest"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://google.serper.dev/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-KEY",
+              "value": "SERPER_API_KEY"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"q\": \"={{ $('Webhook').item.json.body.question }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -96,
+        208
+      ],
+      "id": "cd26aef9-a53d-44f3-be0c-c5c6b5552152",
+      "name": "Web Search"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/generate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"gpt-oss:20b\",\n  \"stream\": false,\n  \"prompt\": \"={{ '基于以下背景信息回答问题：\\n' + $json.context + '\\n\\n问题：' + $('Webhook').item.json.body.question }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        352,
+        96
+      ],
+      "id": "a3d07c92-da7b-43b6-90e8-bb661137893d",
+      "name": "Ollama Generate"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Set Local Context",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Web Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Local Context": {
+      "main": [
+        [
+          {
+            "node": "Ollama Generate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Web Context": {
+      "main": [
+        [
+          {
+            "node": "Ollama Generate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Web Search": {
+      "main": [
+        [
+          {
+            "node": "Set Web Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "b2f74f10-a313-431f-83cc-fd168fbccf61",
+  "meta": {
+    "instanceId": "4c6ffb6a43de9b2b044c6fa3f5c0bf301a99bf4433149d5bee873dd4bfe9dd32"
+  },
+  "id": "Uy8cJGcqvXMKwYXT",
+  "tags": []
+}

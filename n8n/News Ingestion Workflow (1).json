@@ -1,0 +1,101 @@
+{
+  "name": "News Ingestion Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "id": "6963dbe1-1ae3-4b13-a4a9-4d588b007846",
+      "name": "Schedule Trigger",
+      "position": [
+        -80,
+        0
+      ],
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "url": "https://techcrunch.com/feed/",
+        "options": {}
+      },
+      "id": "d9975cc2-8e4c-43f4-9cd9-d30774aece9d",
+      "name": "RSS Feed Read",
+      "position": [
+        144,
+        0
+      ],
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5000/api/news/insert",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"title\": \"={{ $json.title }}\",\n  \"content\": \"={{ $json.contentSnippet || $json.content }}\",\n  \"source\": \"={{ $json.link }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        352,
+        0
+      ],
+      "id": "b7af8d33-f8f9-48c8-9ea5-ee56381994f0",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Z0nrLrxv2jDrLosS",
+          "name": "ragtest"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "RSS Feed Read": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "RSS Feed Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "fe7e223f-e9b7-4b91-bf83-9743ff570589",
+  "meta": {
+    "instanceId": "4c6ffb6a43de9b2b044c6fa3f5c0bf301a99bf4433149d5bee873dd4bfe9dd32"
+  },
+  "id": "HSabrjtnWk7PB6Pg",
+  "tags": []
+}
