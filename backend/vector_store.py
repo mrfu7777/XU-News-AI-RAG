@@ -4,8 +4,13 @@ import numpy as np
 from sentence_transformers import SentenceTransformer
 import pickle
 
-# Configuration
-INDEX_FILE = 'data/faiss_index.bin'
+# Configuration (anchored to backend/)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_DIR = os.path.join(BASE_DIR, 'data')
+os.makedirs(DATA_DIR, exist_ok=True)
+
+INDEX_FILE = os.path.join(DATA_DIR, 'faiss_index.bin')
+ID_MAP_FILE = os.path.join(DATA_DIR, 'id_map.pkl')
 MODEL_NAME = 'all-MiniLM-L6-v2'
 EMBEDDING_DIM = 384
 
@@ -15,7 +20,7 @@ class VectorStore:
         self.model = SentenceTransformer(MODEL_NAME)
         self.index = None
         self.id_map = {} # Maps internal FAISS ID (index) to Database ID (doc_id)
-        self.id_map_file = 'data/id_map.pkl'
+        self.id_map_file = ID_MAP_FILE
         self.load_index()
 
     def load_index(self):

@@ -48,6 +48,8 @@ def login():
 @login_required
 def insert_news():
     data = request.json
+    if not data:
+        return jsonify({'error': 'Missing JSON body'}), 400
     title = data.get('title')
     content = data.get('content')
     source = data.get('source', 'Unknown')
@@ -78,6 +80,8 @@ def insert_news():
 @login_required
 def search_news():
     data = request.json
+    if not data:
+        return jsonify({'error': 'Missing JSON body'}), 400
     query = data.get('query')
 
     if not query:
@@ -119,6 +123,8 @@ def search_news():
 @login_required
 def delete_news():
     data = request.json
+    if not data:
+        return jsonify({'error': 'Missing JSON body'}), 400
     article_id = data.get('id')
     if not article_id:
         return jsonify({'error': 'ID is required'}), 400
@@ -183,6 +189,8 @@ def chat():
     Falls back to local RAG if n8n is unreachable or errors out (e.g. Auth error).
     """
     data = request.json
+    if not data:
+        return jsonify({'error': 'Missing JSON body'}), 400
     question = data.get('question')
     n8n_url = data.get('n8n_url') # Frontend sends the configured URL
 
@@ -264,4 +272,5 @@ def chat():
         db.close()
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5001, debug=True)
+    # For background service stability we disable the reloader here.
+    app.run(host='0.0.0.0', port=5001, debug=False, use_reloader=False)

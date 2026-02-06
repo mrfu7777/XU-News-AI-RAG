@@ -163,7 +163,8 @@ const fetchNews = async () => {
     const response = await api.get('/news/list')
     newsList.value = response.data
   } catch (error) {
-    ElMessage.error('Failed to fetch news')
+    const message = error?.response?.data?.error || error?.message || 'Failed to fetch news'
+    ElMessage.error(message)
   } finally {
     loadingNews.value = false
   }
@@ -175,7 +176,8 @@ const deleteNews = async (id) => {
     ElMessage.success('Deleted successfully')
     fetchNews()
   } catch (error) {
-    ElMessage.error('Delete failed')
+    const message = error?.response?.data?.error || error?.message || 'Delete failed'
+    ElMessage.error(message)
   }
 }
 
@@ -184,7 +186,8 @@ const fetchStats = async () => {
     const response = await api.get('/stats')
     stats.value = response.data
   } catch (error) {
-    ElMessage.error('Failed to fetch stats')
+    const message = error?.response?.data?.error || error?.message || 'Failed to fetch stats'
+    ElMessage.error(message)
   }
 }
 
@@ -209,7 +212,8 @@ const sendMessage = async () => {
     const answer = response.data.answer
     chatMessages.value.push({ role: 'ai', content: answer })
   } catch (error) {
-    chatMessages.value.push({ role: 'ai', content: `Error: ${error.message}` })
+    const message = error?.response?.data?.error || error?.message || 'Unknown error'
+    chatMessages.value.push({ role: 'ai', content: `Error: ${message}` })
   } finally {
     chatLoading.value = false
     scrollToBottom()
