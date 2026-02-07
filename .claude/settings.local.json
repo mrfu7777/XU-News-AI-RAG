@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(source:*)",
+      "Bash(pip install -r requirements.txt)",
+      "Bash(python:*)",
+      "Bash(pip install:*)",
+      "Bash(pip freeze)",
+      "Bash(npm install)",
+      "Bash(npm run dev)",
+      "Bash(/Users/raravc/Documents/xu-ai-news-rag/backend/venv/bin/python:*)",
+      "Bash(pip show:*)",
+      "Bash(curl http://127.0.0.1:5000/api/stats)",
+      "Bash(lsof:*)",
+      "Bash(pkill -f \"python app.py\")",
+      "Bash(curl http://127.0.0.1:5001/api/stats)",
+      "Bash(backend/venv/bin/pip show sentence-transformers)",
+      "Bash(kill:*)",
+      "Bash(curl -v http://localhost:3000/)",
+      "Bash(curl -I http://127.0.0.1:5001/api/stats)",
+      "Bash(curl -I http://localhost:3000)",
+      "Bash(curl -v -H \"Authorization: Bearer mock-token\" http://localhost:5001/api/news/list)",
+      "Bash(npm run build)",
+      "Bash(python3 backend/app.py)",
+      "Bash(curl -v http://localhost:5001/api/stats)",
+      "Bash(curl -X POST -H \"Content-Type: application/json\" -H \"Authorization: Bearer mock-token\" -d '{\"\"title\"\":\"\"Test Article\"\", \"\"content\"\":\"\"This is a test article about AI and Python.\"\", \"\"source\"\":\"\"Test Source\"\"}' http://localhost:5001/api/news/insert)",
+      "Bash(git init:*)",
+      "Bash(git add:*)",
+      "Bash(git commit -m \"Initial commit: Complete setup of RAG system with Flask backend \\(port 5001\\) and Vue 3 frontend\")",
+      "Bash(curl -v -X POST -H \"Content-Type: application/json\" -d '{\"\"body\"\": {\"\"question\"\": \"\"hello\"\"}}' https://n8n.myaigc.top/webhook/chat)",
+      "Bash(curl:*)",
+      "Bash(/Users/raravc/Documents/xu-ai-news-rag/backend/venv/bin/pip install requests)",
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nfeat\\(chat\\): implement backend proxy for chat to fix CORS and auth issues\n\n- Add `/api/chat` endpoint in backend/app.py to proxy requests to n8n\n- Add graceful fallback to local vector search if n8n fails \\(e.g. 500 or 401\\)\n- Update frontend DashboardView.vue to use new backend proxy instead of direct n8n call\n- Add `requests` dependency to backend\n\nThis resolves the issue where n8n workflow errors \\(like password auth failure\\) caused 500 errors in the frontend. Now it falls back to local search automatically.\nEOF\n\\)\")",
+      "Bash(git commit -m \"fix: Fix timeout issues \\(v1.5\\)\")",
+      "Bash(git commit -m \"feat: Add Markdown rendering for chat messages\")",
+      "Bash(git commit -m \"fix: Robust n8n response parsing\")",
+      "Bash(xargs kill -9)"
+    ]
+  }
+}

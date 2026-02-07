@@ -1,0 +1,74 @@
+{
+  "name": "sendmail",
+  "nodes": [
+    {
+      "parameters": {
+        "fromEmail": "ai@myaigc.top",
+        "toEmail": "1007436491@qq.com",
+        "subject": "ceshi",
+        "html": "={{ $json.content }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "1af473f9-a917-461d-9e3f-8196c0c7b822",
+      "name": "Send email",
+      "webhookId": "29bf5362-aba2-4867-88bb-11528674ebd5",
+      "credentials": {
+        "smtp": {
+          "id": "Ns0yc3rK7YV8ZX1h",
+          "name": "resend"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "content",
+              "type": "any"
+            }
+          ]
+        }
+      },
+      "id": "89d57196-409c-4ead-a818-576386e27f3c",
+      "typeVersion": 1.1,
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        0,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a945f82d-d5cd-4a81-976a-44614e75f072",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bbeb86756fd495cf280466e653faa26f4ebf320e57d18fef462697f8b38fb65e"
+  },
+  "id": "qF9gSkeWf1RMdzEM",
+  "tags": []
+}
