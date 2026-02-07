@@ -96,7 +96,7 @@
     <el-dialog v-model="showSettings" title="Settings" width="30%">
       <el-form label-position="top">
         <el-form-item label="N8N Webhook URL">
-          <el-input v-model="n8nWebhookUrl" placeholder="http://n8n-instance:5678/webhook/..." />
+          <el-input v-model="n8nWebhookUrl" placeholder="http://localhost:5678/webhook/chat" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -131,7 +131,7 @@ const chatMessages = ref([
 const chatLoading = ref(false)
 const chatBoxRef = ref(null)
 const showSettings = ref(false)
-const n8nWebhookUrl = ref(localStorage.getItem('N8N_WEBHOOK_URL') || 'https://n8n.myaigc.top/webhook/chat')
+const n8nWebhookUrl = ref(localStorage.getItem('N8N_WEBHOOK_URL') || 'http://localhost:5678/webhook/chat')
 
 const currentTitle = computed(() => {
   switch(activeTab.value) {

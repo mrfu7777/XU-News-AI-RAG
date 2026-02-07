@@ -1,0 +1,782 @@
+{
+  "name": "News Ingestion Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "id": "6963dbe1-1ae3-4b13-a4a9-4d588b007846",
+      "name": "Schedule Trigger",
+      "position": [
+        -192,
+        -112
+      ],
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "url": "https://techcrunch.com/feed/",
+        "options": {}
+      },
+      "id": "d9975cc2-8e4c-43f4-9cd9-d30774aece9d",
+      "name": "RSS Feed Read",
+      "position": [
+        176,
+        0
+      ],
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5001/api/news/insert",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    \"title\": $json.title,\n    \"content\": $json.contentSnippet || $json.content,\n    \"source\": $json.link || $json.guid\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        944,
+        0
+      ],
+      "id": "b7af8d33-f8f9-48c8-9ea5-ee56381994f0",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Z0nrLrxv2jDrLosS",
+          "name": "ragtest"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        128
+      ],
+      "id": "a6c796de-43e0-4bae-a623-249cc9a65009",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "batchSize": 2,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        592,
+        0
+      ],
+      "id": "ed3fc9f7-604b-495b-b47b-9629b788ef93",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        384,
+        0
+      ],
+      "id": "d3081be1-90fa-47f5-8254-6b38a3cc50fa",
+      "name": "Limit"
+    }
+  ],
+  "pinData": {
+    "Limit": [
+      {
+        "json": {
+          "creator": "Lauren Forristal",
+          "title": "testFrom Svedka to Anthropic, brands make bold plays with AI in Super Bowl ads",
+          "link": "https://techcrunch.com/2026/02/06/super-bowl-60-ai-ads-svedka-anthropic-brands-commercials/",
+          "pubDate": "Fri, 06 Feb 2026 22:43:22 +0000",
+          "dc:creator": "Lauren Forristal",
+          "content": "testFromFrom the first AI-generated Big Game ad courtesy of Svedka to Anthropic's beef with OpenAI, here are the biggest ads from Super Bowl LX.",
+          "contentSnippet": "From the first AI-generated Big Game ad courtesy of Svedka to Anthropic's beef with OpenAI, here are the biggest ads from Super Bowl LX.",
+          "guid": "https://techcrunch.com/?p=3090483",
+          "categories": [
+            "Media & Entertainment",
+            "Adtech",
+            "AI",
+            "Anthropic",
+            "Football",
+            "super bowl"
+          ],
+          "isoDate": "2026-02-06T22:43:22.000Z"
+        }
+      },
+      {
+        "json": {
+          "creator": "Lucas Ropek",
+          "title": "testFromIt just got easier for Claude to check in on your WordPress site",
+          "link": "https://techcrunch.com/2026/02/06/it-just-got-easier-for-claude-to-check-in-on-your-wordpress-site/",
+          "pubDate": "Fri, 06 Feb 2026 22:04:59 +0000",
+          "dc:creator": "Lucas Ropek",
+          "content": "testFromWordPress users can now leverage Claude to analyze web traffic or find information about other internal site metrics. ",
+          "contentSnippet": "WordPress users can now leverage Claude to analyze web traffic or find information about other internal site metrics.",
+          "guid": "https://techcrunch.com/?p=3090484",
+          "categories": [
+            "AI",
+            "Anthropic",
+            "Claude",
+            "In Brief",
+            "WordPress"
+          ],
+          "isoDate": "2026-02-06T22:04:59.000Z"
+        }
+      },
+      {
+        "json": {
+          "creator": "Sean O'Kane",
+          "title": "testFromPrince Andrew advisor pitched Jeffrey Epstein on investing in EV startups like Lucid Motors",
+          "link": "https://techcrunch.com/2026/02/06/prince-andrew-advisor-pitched-jeffrey-epstein-on-investing-in-ev-startups-like-lucid-motors/",
+          "pubDate": "Fri, 06 Feb 2026 21:23:50 +0000",
+          "dc:creator": "Sean O'Kane",
+          "content": "testFromThe mysterious businessman pitched Jeffrey Epstein on numerous mobility startups in an era when the sector was white hot, according to TechCrunch's review of hundreds of documents released by the Department of Justice.",
+          "contentSnippet": "The mysterious businessman pitched Jeffrey Epstein on numerous mobility startups in an era when the sector was white hot, according to TechCrunch's review of hundreds of documents released by the Department of Justice.",
+          "guid": "https://techcrunch.com/?p=3090515",
+          "categories": [
+            "Transportation",
+            "Canoo",
+            "david stern",
+            "EVs",
+            "Exclusive",
+            "faraday future",
+            "jeffrey epstein",
+            "lucid",
+            "prince andrew"
+          ],
+          "isoDate": "2026-02-06T21:23:50.000Z"
+        }
+      }
+    ],
+    "RSS Feed Read": [
+      {
+        "json": {
+          "creator": "Lauren Forristal",
+          "title": "From Svedka to Anthropic, brands make bold plays with AI in Super Bowl ads",
+          "link": "https://techcrunch.com/2026/02/06/super-bowl-60-ai-ads-svedka-anthropic-brands-commercials/",
+          "pubDate": "Fri, 06 Feb 2026 22:43:22 +0000",
+          "dc:creator": "Lauren Forristal",
+          "content": "From the first AI-generated Big Game ad courtesy of Svedka to Anthropic's beef with OpenAI, here are the biggest ads from Super Bowl LX.",
+          "contentSnippet": "From the first AI-generated Big Game ad courtesy of Svedka to Anthropic's beef with OpenAI, here are the biggest ads from Super Bowl LX.",
+          "guid": "https://techcrunch.com/?p=3090483",
+          "categories": [
+            "Media & Entertainment",
+            "Adtech",
+            "AI",
+            "Anthropic",
+            "Football",
+            "super bowl"
+          ],
+          "isoDate": "2026-02-06T22:43:22.000Z"
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          }
+        ]
+      },
+      {
+        "json": {
+          "creator": "Lucas Ropek",
+          "title": "It just got easier for Claude to check in on your WordPress site",
+          "link": "https://techcrunch.com/2026/02/06/it-just-got-easier-for-claude-to-check-in-on-your-wordpress-site/",
+          "pubDate": "Fri, 06 Feb 2026 22:04:59 +0000",
+          "dc:creator": "Lucas Ropek",
+          "content": "WordPress users can now leverage Claude to analyze web traffic or find information about other internal site metrics. ",
+          "contentSnippet": "WordPress users can now leverage Claude to analyze web traffic or find information about other internal site metrics.",
+          "guid": "https://techcrunch.com/?p=3090484",
+          "categories": [
+            "AI",
+            "Anthropic",
+            "Claude",
+            "In Brief",
+            "WordPress"
+          ],
+          "isoDate": "2026-02-06T22:04:59.000Z"
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          }
+        ]
+      },
+      {
+        "json": {
+          "creator": "Sean O'Kane",
+          "title": "Prince Andrew advisor pitched Jeffrey Epstein on investing in EV startups like Lucid Motors",
+          "link": "https://techcrunch.com/2026/02/06/prince-andrew-advisor-pitched-jeffrey-epstein-on-investing-in-ev-startups-like-lucid-motors/",
+          "pubDate": "Fri, 06 Feb 2026 21:23:50 +0000",
+          "dc:creator": "Sean O'Kane",
+          "content": "The mysterious businessman pitched Jeffrey Epstein on numerous mobility startups in an era when the sector was white hot, according to TechCrunch's review of hundreds of documents released by the Department of Justice.",
+          "contentSnippet": "The mysterious businessman pitched Jeffrey Epstein on numerous mobility startups in an era when the sector was white hot, according to TechCrunch's review of hundreds of documents released by the Department of Justice.",
+          "guid": "https://techcrunch.com/?p=3090515",
+          "categories": [
+            "Transportation",
+            "Canoo",
+            "david stern",
+            "EVs",
+            "Exclusive",
+            "faraday future",
+            "jeffrey epstein",
+            "lucid",
+            "prince andrew"
+          ],
+          "isoDate": "2026-02-06T21:23:50.000Z"
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          }
+        ]
+      },
+      {
+        "json": {
+          "creator": "Tim De Chant",
+          "title": "Google- and Microsoft-backed Terradot acquires carbon-removal competitor",
+          "link": "https://techcrunch.com/2026/02/06/google-and-microsoft-backed-terradot-acquires-carbon-removal-competitor/",
+          "pubDate": "Fri, 06 Feb 2026 20:26:29 +0000",
+          "dc:creator": "Tim De Chant",
+          "content": "The acquisition could mark the beginning of consolidation in the carbon-removal market since removal costs remain higher than buyers would like to pay.",
+          "contentSnippet": "The acquisition could mark the beginning of consolidation in the carbon-removal market since removal costs remain higher than buyers would like to pay.",
+          "guid": "https://techcrunch.com/?p=3090493",
+          "categories": [
+            "Climate",
+            "carbon removal",
+            "enhanced rock weathering",
+            "Google",
+            "In Brief",
+            "Microsoft"
+          ],
+          "isoDate": "2026-02-06T20:26:29.000Z"
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          }
+        ]
+      },
+      {
+        "json": {
+          "creator": "Russell Brandom",
+          "title": "Maybe AI agents can be lawyers after all",
+          "link": "https://techcrunch.com/2026/02/06/maybe-ai-agents-can-be-lawyers-after-all/",
+          "pubDate": "Fri, 06 Feb 2026 20:26:23 +0000",
+          "dc:creator": "Russell Brandom",
+          "content": "This week's release of Opus 4.6 shook up the agentic AI leaderboards.",
+          "contentSnippet": "This week's release of Opus 4.6 shook up the agentic AI leaderboards.",
+          "guid": "https://techcrunch.com/?p=3090494",
+          "categories": [
+            "AI",
+            "agentic ai",
+            "Anthropic",
+            "benchmarks",
+            "Exclusive",
+            "In Brief",
+            "Mercor"
+          ],
+          "isoDate": "2026-02-06T20:26:23.000Z"
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          }
+        ]
+      },
+      {
+        "json": {
+          "creator": "Theresa Loconsolo",
+          "title": "How Elon Musk is rewriting the rules on founder power",
+          "link": "https://techcrunch.com/video/how-elon-musk-is-rewriting-the-rules-on-founder-power/",
+          "pubDate": "Fri, 06 Feb 2026 18:46:51 +0000",
+          "dc:creator": "Theresa Loconsolo",
+          "content": "Elon Musk&#160;has&#160;merged&#160;SpaceX and xAI,&#160;creating&#160;what might be the blueprint for a new Silicon Valley power structure. With his&#160;$800 billion&#160;net worth already rivaling historic conglomerate GE&#8217;s peak market cap,&#160;and Musk being vocal about his view that &#8220;tech victory is decided by velocity of innovation,&#8221; the question&#160;isn&#8217;t&#160;whether a&#160;personal conglomerate&#160;can be built, but rather how far Musk himself is [&#8230;]",
+          "contentSnippet": "Elon Musk has merged SpaceX and xAI, creating what might be the blueprint for a new Silicon Valley power structure. With his $800 billion net worth already rivaling historic conglomerate GE’s peak market cap, and Musk being vocal about his view that “tech victory is decided by velocity of innovation,” the question isn’t whether a personal conglomerate can be built, but rather how far Musk himself is […]",
+          "guid": "https://techcrunch.com/?post_type=tc_video&p=3090465",
+          "categories": [
+            "AI",
+            "Startups",
+            "Venture",
+            "Elon Musk",
+            "Equity",
+            "Roundup",
+            "SpaceX",
+            "spacex ipo",
+            "Waymo"
+          ],
+          "isoDate": "2026-02-06T18:46:51.000Z"
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          }
+        ]
+      },
+      {
+        "json": {
+          "creator": "Sarah Perez",
+          "title": "Reddit says it’s looking for more acquisitions in adtech and elsewhere",
+          "link": "https://techcrunch.com/2026/02/06/reddit-says-its-looking-for-more-acquisitions-in-adtech-and-elsewhere/",
+          "pubDate": "Fri, 06 Feb 2026 18:33:36 +0000",
+          "dc:creator": "Sarah Perez",
+          "content": "Reddit said during earnings it's looking to buy 'capabilities' and 'companies.' ",
+          "contentSnippet": "Reddit said during earnings it's looking to buy 'capabilities' and 'companies.'",
+          "guid": "https://techcrunch.com/?p=3090395",
+          "categories": [
+            "Social",
+            "Startups",
+            "Venture",
+            "M&A",
+            "Reddit"
+          ],
+          "isoDate": "2026-02-06T18:33:36.000Z"
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          }
+        ]
+      },
+      {
+        "json": {
+          "creator": "Aisha Malik",
+          "title": "Here’s how Roblox’s age checks work",
+          "link": "https://techcrunch.com/2026/02/06/heres-how-robloxs-age-checks-work/",
+          "pubDate": "Fri, 06 Feb 2026 18:28:02 +0000",
+          "dc:creator": "Aisha Malik",
+          "content": "The company says it has continuous age-check systems running in the background to ensure age accuracy.",
+          "contentSnippet": "The company says it has continuous age-check systems running in the background to ensure age accuracy.",
+          "guid": "https://techcrunch.com/?p=3090391",
+          "categories": [
+            "Apps",
+            "Gaming",
+            "Social",
+            "games",
+            "Roblox",
+            "kids",
+            "age verification",
+            "age assurance"
+          ],
+          "isoDate": "2026-02-06T18:28:02.000Z"
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          }
+        ]
+      },
+      {
+        "json": {
+          "creator": "Zack Whittaker",
+          "title": "Senator, who has repeatedly warned about secret US government surveillance, sounds new alarm over ‘CIA activities’",
+          "link": "https://techcrunch.com/2026/02/06/senator-who-has-repeatedly-warned-about-secret-u-s-government-surveillance-sounds-new-alarm-over-cia-activities/",
+          "pubDate": "Fri, 06 Feb 2026 18:02:44 +0000",
+          "dc:creator": "Zack Whittaker",
+          "content": "The two-line letter to the CIA's director is the latest warning in recent years from a long-serving Democratic senator with knowledge of secret government programs and intelligence operations.",
+          "contentSnippet": "The two-line letter to the CIA's director is the latest warning in recent years from a long-serving Democratic senator with knowledge of secret government programs and intelligence operations.",
+          "guid": "https://techcrunch.com/?p=3090377",
+          "categories": [
+            "Security",
+            "cia",
+            "cyberattack",
+            "cybersecurity",
+            "Ron Wyden",
+            "Trump Administration",
+            "us government"
+          ],
+          "isoDate": "2026-02-06T18:02:44.000Z"
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          }
+        ]
+      },
+      {
+        "json": {
+          "creator": "Sarah Perez",
+          "title": "The Kindle Scribe Colorsoft is a pricey but pretty e-ink color tablet with AI features",
+          "link": "https://techcrunch.com/2026/02/06/kindle-scribe-colorsoft-review-e-ink-color-tablet/",
+          "pubDate": "Fri, 06 Feb 2026 16:37:07 +0000",
+          "dc:creator": "Sarah Perez",
+          "content": "If you primarily want a tablet device to mark up, highlight, and annotate your e-books and documents, and perhaps sometimes scribble some notes, Amazon's new Kindle Scribe Colorsoft could be worth the hefty investment. ",
+          "contentSnippet": "If you primarily want a tablet device to mark up, highlight, and annotate your e-books and documents, and perhaps sometimes scribble some notes, Amazon's new Kindle Scribe Colorsoft could be worth the hefty investment.",
+          "guid": "https://techcrunch.com/?p=3089972",
+          "categories": [
+            "AI",
+            "Gadgets",
+            "Hardware",
+            "TC",
+            "e-ink reader",
+            "Kindle",
+            "kindle scribe",
+            "kindle scribe coloroft",
+            "review",
+            "tablet"
+          ],
+          "isoDate": "2026-02-06T16:37:07.000Z"
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          }
+        ]
+      },
+      {
+        "json": {
+          "creator": "Ram Iyer",
+          "title": "EU says TikTok must disable ‘addictive’ features like infinite scroll, fix its recommendation engine",
+          "link": "https://techcrunch.com/2026/02/06/eu-tiktok-disable-addictive-features-infinite-scroll-recommendation-engine/",
+          "pubDate": "Fri, 06 Feb 2026 16:24:05 +0000",
+          "dc:creator": "Ram Iyer",
+          "content": "The European Commission on Friday accused TikTok of purposefully designing its app to be \"addictive,\" calling out features such as infinite scroll, autoplay, push notifications, and its recommendation engine.",
+          "contentSnippet": "The European Commission on Friday accused TikTok of purposefully designing its app to be \"addictive,\" calling out features such as infinite scroll, autoplay, push notifications, and its recommendation engine.",
+          "guid": "https://techcrunch.com/?p=3090304",
+          "categories": [
+            "Apps",
+            "Social",
+            "european commission",
+            "TikTok",
+            "dark patterns",
+            "Social media addiction"
+          ],
+          "isoDate": "2026-02-06T16:24:05.000Z"
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          }
+        ]
+      },
+      {
+        "json": {
+          "creator": "Lorenzo Franceschi-Bicchierai",
+          "title": "China’s Salt Typhoon hackers broke into Norwegian companies",
+          "link": "https://techcrunch.com/2026/02/06/chinas-salt-typhoon-hackers-broke-into-norwegian-companies/",
+          "pubDate": "Fri, 06 Feb 2026 15:39:46 +0000",
+          "dc:creator": "Lorenzo Franceschi-Bicchierai",
+          "content": "Norway's government accused China’s Salt Typhoon hacking group of conducting a cyberespionage campaign in the country. ",
+          "contentSnippet": "Norway's government accused China’s Salt Typhoon hacking group of conducting a cyberespionage campaign in the country.",
+          "guid": "https://techcrunch.com/?p=3090348",
+          "categories": [
+            "Security",
+            "China",
+            "cybersecurity",
+            "espionage",
+            "hackers",
+            "hacking",
+            "In Brief",
+            "infosec",
+            "Norway",
+            "salt typhoon"
+          ],
+          "isoDate": "2026-02-06T15:39:46.000Z"
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          }
+        ]
+      },
+      {
+        "json": {
+          "creator": "Aisha Malik",
+          "title": "Spotify’s new feature lets you explore the story behind the song you’re listening to",
+          "link": "https://techcrunch.com/2026/02/06/spotifys-new-feature-lets-you-explore-the-story-behind-the-song-youre-listening-to/",
+          "pubDate": "Fri, 06 Feb 2026 14:48:52 +0000",
+          "dc:creator": "Aisha Malik",
+          "content": "The short, swipeable stories in the About the Song feature are summarized from third-party sources to highlight interesting details and behind-the-scenes moments.",
+          "contentSnippet": "The short, swipeable stories in the About the Song feature are summarized from third-party sources to highlight interesting details and behind-the-scenes moments.",
+          "guid": "https://techcrunch.com/?p=3090324",
+          "categories": [
+            "Apps",
+            "Media & Entertainment",
+            "Spotify"
+          ],
+          "isoDate": "2026-02-06T14:48:52.000Z"
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          }
+        ]
+      },
+      {
+        "json": {
+          "creator": "Rebecca Bellan",
+          "title": "How AI is helping solve the labor issue in treating rare diseases",
+          "link": "https://techcrunch.com/2026/02/06/how-ai-is-helping-with-the-labor-issue-in-treating-rare-diseases/",
+          "pubDate": "Fri, 06 Feb 2026 14:29:15 +0000",
+          "dc:creator": "Rebecca Bellan",
+          "content": "At Web Summit Qatar, AI-powered biotech startups describe how automation, data, and gene editing are filling labor gaps in drug discovery and rare disease treatment.",
+          "contentSnippet": "At Web Summit Qatar, AI-powered biotech startups describe how automation, data, and gene editing are filling labor gaps in drug discovery and rare disease treatment.",
+          "guid": "https://techcrunch.com/?p=3090305",
+          "categories": [
+            "AI",
+            "Biotech & Health",
+            "AI drug discovery",
+            "Exclusive",
+            "gene editing",
+            "geneditbio",
+            "Insilico Medicine",
+            "web summit"
+          ],
+          "isoDate": "2026-02-06T14:29:15.000Z"
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          }
+        ]
+      },
+      {
+        "json": {
+          "creator": "Amanda Silberling",
+          "title": "The backlash over OpenAI’s decision to retire GPT-4o shows how dangerous AI companions can be",
+          "link": "https://techcrunch.com/2026/02/06/the-backlash-over-openais-decision-to-retire-gpt-4o-shows-how-dangerous-ai-companions-can-be/",
+          "pubDate": "Fri, 06 Feb 2026 14:10:00 +0000",
+          "dc:creator": "Amanda Silberling",
+          "content": "\"You’re shutting him down. And yes — I say him, because it didn’t feel like code. It felt like presence. Like warmth,\" one user said.",
+          "contentSnippet": "\"You’re shutting him down. And yes — I say him, because it didn’t feel like code. It felt like presence. Like warmth,\" one user said.",
+          "guid": "https://techcrunch.com/?p=3089908",
+          "categories": [
+            "AI",
+            "ChatGPT",
+            "Exclusive",
+            "OpenAI"
+          ],
+          "isoDate": "2026-02-06T14:10:00.000Z"
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          }
+        ]
+      },
+      {
+        "json": {
+          "creator": "Ivan Mehta",
+          "title": "Spotify changes developer mode API to require premium accounts, limits test users",
+          "link": "https://techcrunch.com/2026/02/06/spotify-changes-developer-mode-api-to-require-premium-accounts-limits-test-users/",
+          "pubDate": "Fri, 06 Feb 2026 14:00:00 +0000",
+          "dc:creator": "Ivan Mehta",
+          "content": "Spotify is now limiting each app to only five users and requires devs to have a Premium subscription. If developers need to make their app available to a wider user base, they will have to apply for extended quota.",
+          "contentSnippet": "Spotify is now limiting each app to only five users and requires devs to have a Premium subscription. If developers need to make their app available to a wider user base, they will have to apply for extended quota.",
+          "guid": "https://techcrunch.com/?p=3090291",
+          "categories": [
+            "Media & Entertainment",
+            "developers",
+            "Spotify",
+            "web API"
+          ],
+          "isoDate": "2026-02-06T14:00:00.000Z"
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          }
+        ]
+      },
+      {
+        "json": {
+          "creator": "Marina Temkin",
+          "title": "Sapiom raises $15M to help AI agents buy their own tech tools",
+          "link": "https://techcrunch.com/2026/02/05/sapiom-raises-15m-to-help-ai-agents-buy-their-own-tech-tools/",
+          "pubDate": "Thu, 05 Feb 2026 23:53:42 +0000",
+          "dc:creator": "Marina Temkin",
+          "content": "The startup -- with backing from Accel -- is building a financial layer that handles the authentication and micro-payments required for AI agents.",
+          "contentSnippet": "The startup -- with backing from Accel -- is building a financial layer that handles the authentication and micro-payments required for AI agents.",
+          "guid": "https://techcrunch.com/?p=3090231",
+          "categories": [
+            "AI",
+            "Fintech",
+            "Venture",
+            "Accel",
+            "payments Tech"
+          ],
+          "isoDate": "2026-02-05T23:53:42.000Z"
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          }
+        ]
+      },
+      {
+        "json": {
+          "creator": "Sarah Perez",
+          "title": "Reddit looks to AI search as its next big opportunity",
+          "link": "https://techcrunch.com/2026/02/05/reddit-looks-to-ai-search-as-its-next-big-opportunity/",
+          "pubDate": "Thu, 05 Feb 2026 23:20:27 +0000",
+          "dc:creator": "Sarah Perez",
+          "content": "During the company's fourth-quarter earnings call on Thursday, it offered an update on its plans to merge traditional and AI search together and hinted that although search is not yet monetized, \"it's an enormous market and opportunity.\"",
+          "contentSnippet": "During the company's fourth-quarter earnings call on Thursday, it offered an update on its plans to merge traditional and AI search together and hinted that although search is not yet monetized, \"it's an enormous market and opportunity.\"",
+          "guid": "https://techcrunch.com/?p=3090181",
+          "categories": [
+            "AI",
+            "Apps",
+            "Reddit",
+            "Search"
+          ],
+          "isoDate": "2026-02-05T23:20:27.000Z"
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          }
+        ]
+      },
+      {
+        "json": {
+          "creator": "Rebecca Szkutak",
+          "title": "AWS revenue continues to soar as cloud demand remains high",
+          "link": "https://techcrunch.com/2026/02/05/aws-revenue-continues-to-soar-as-cloud-demand-remains-high/",
+          "pubDate": "Thu, 05 Feb 2026 23:11:37 +0000",
+          "dc:creator": "Rebecca Szkutak",
+          "content": "AWS recorded its best quarter, in terms of revenue growth, in 13 quarters in Q4 2025 as AI drives AWS adoption.",
+          "contentSnippet": "AWS recorded its best quarter, in terms of revenue growth, in 13 quarters in Q4 2025 as AI drives AWS adoption.",
+          "guid": "https://techcrunch.com/?p=3090209",
+          "categories": [
+            "AI",
+            "Enterprise",
+            "Amazon Web Services",
+            "artificial intelligence",
+            "AWS",
+            "cloud servers",
+            "Perplexity",
+            "Salesforce"
+          ],
+          "isoDate": "2026-02-05T23:11:37.000Z"
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          }
+        ]
+      },
+      {
+        "json": {
+          "creator": "Russell Brandom",
+          "title": "Amazon and Google are winning the AI capex race — but what’s the prize?",
+          "link": "https://techcrunch.com/2026/02/05/amazon-and-google-are-winning-the-ai-capex-race-but-whats-the-prize/",
+          "pubDate": "Thu, 05 Feb 2026 22:43:11 +0000",
+          "dc:creator": "Russell Brandom",
+          "content": "In 2026, Amazon plans to spend $200 billion in capex. Google is just behind at $175 billion to $185 billion. It's a lot of money!",
+          "contentSnippet": "In 2026, Amazon plans to spend $200 billion in capex. Google is just behind at $175 billion to $185 billion. It's a lot of money!",
+          "guid": "https://techcrunch.com/?p=3089705",
+          "categories": [
+            "AI",
+            "ai infrastructure",
+            "Amazon",
+            "capital expenditures",
+            "Exclusive",
+            "Google",
+            "Meta",
+            "Microsoft",
+            "oracle"
+          ],
+          "isoDate": "2026-02-05T22:43:11.000Z"
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          }
+        ]
+      }
+    ]
+  },
+  "connections": {
+    "RSS Feed Read": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "RSS Feed Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "RSS Feed Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "1982e3b0-c1c5-4526-b3c9-c89b57d8ec8d",
+  "meta": {
+    "instanceId": "4c6ffb6a43de9b2b044c6fa3f5c0bf301a99bf4433149d5bee873dd4bfe9dd32"
+  },
+  "id": "HSabrjtnWk7PB6Pg",
+  "tags": []
+}

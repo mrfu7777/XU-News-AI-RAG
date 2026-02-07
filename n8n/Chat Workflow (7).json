@@ -1,0 +1,345 @@
+{
+  "name": "Chat Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chat",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "b1b2b98f-4ae8-499c-bae2-040db363547a",
+      "name": "Webhook",
+      "position": [
+        -720,
+        96
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "webhookId": "9416566c-e2a6-48b9-be3d-9762e4413a70"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.score }}",
+              "operation": "larger",
+              "value2": 0.6
+            }
+          ]
+        }
+      },
+      "id": "cc513528-4c84-435c-b0f0-af56852c4b2f",
+      "name": "If",
+      "position": [
+        -112,
+        112
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "context",
+              "name": "context",
+              "type": "string",
+              "value": "={{ $json.content }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ec417e1e-0901-4b56-94e6-5007e6b340b8",
+      "name": "Set Local Context",
+      "position": [
+        208,
+        0
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "context",
+              "name": "context",
+              "type": "string",
+              "value": "={{ $json.organic[0].snippet }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "14e8bd85-4a0f-42b5-95d1-e5fe49751f79",
+      "name": "Set Web Context",
+      "position": [
+        336,
+        208
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5001/api/news/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"query\": \"={{ $('Webhook').item.json.body.question }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -512,
+        96
+      ],
+      "id": "3f982d3f-8179-474c-8b1f-512742f1fd3c",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Z0nrLrxv2jDrLosS",
+          "name": "ragtest"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://google.serper.dev/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-KEY",
+              "value": "3cee8db3703a7fd8bdf8231b672dc6be359a5863"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"q\": \"={{ $('Webhook').item.json.body.body.question }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        112,
+        208
+      ],
+      "id": "cd26aef9-a53d-44f3-be0c-c5c6b5552152",
+      "name": "Web Search"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/generate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    \"model\": \"gpt-oss:20b\",\n    \"stream\": false,\n    \"prompt\": \"背景信息：\\n\" + ($json.context || \"\") + \"\\n\\n用户提的问题是：\" + $('Webhook').item.json.body.question\n  }\n}}",
+        "options": {
+          "timeout": 1000000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        560,
+        96
+      ],
+      "id": "a3d07c92-da7b-43b6-90e8-bb661137893d",
+      "name": "Ollama Generate"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d4e6d523-b82d-4740-bdf9-219eed1241d9",
+              "name": "response",
+              "value": "={{ $json.response }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        768,
+        96
+      ],
+      "id": "38039c2e-409e-4a20-9371-4f32b6f60541",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 把上游所有 item 收集到一个数组\nconst list = $items().map(i => i.json).filter(Boolean);\n\nif (!list.length) {\n  return [];\n}\n\n// 排序取最优\nconst top = list.sort((a, b) => (a.score ?? 0) - (b.score ?? 0))[0];\n\n// 【关键修改】返回时带上 pairedItem，指向输入的第一条数据(item: 0)\nreturn [{\n  json: top,\n  pairedItem: {\n    item: 0\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -320,
+        -48
+      ],
+      "id": "2e1863a3-e080-4582-921e-98ff355edba9",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.myaigc.top",
+            "user-agent": "python-requests/2.32.5",
+            "content-length": "154",
+            "accept": "*/*",
+            "accept-encoding": "gzip, br",
+            "cdn-loop": "cloudflare; loops=1",
+            "cf-connecting-ip": "2602:f93b:131:a::106",
+            "cf-ipcountry": "US",
+            "cf-ray": "9c9e9d73bad1d1ad-MCI",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-warp-tag-id": "b63203a3-a07a-4265-a517-cdfe4639f5ed",
+            "connection": "keep-alive",
+            "content-type": "application/json",
+            "x-forwarded-for": "2602:f93b:131:a::106",
+            "x-forwarded-proto": "https"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "question": "estFrom Svedka to Anthropic, brands make bold plays with AI in Super Bowl ads 这篇文章的内容是什么"
+          },
+          "webhookUrl": "https://n8n.myaigc.top/webhook/chat",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Set Local Context",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Web Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Local Context": {
+      "main": [
+        [
+          {
+            "node": "Ollama Generate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Web Context": {
+      "main": [
+        [
+          {
+            "node": "Ollama Generate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Web Search": {
+      "main": [
+        [
+          {
+            "node": "Set Web Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Generate": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "1780c046-4d5d-4058-bf70-1bf0118ddc90",
+  "meta": {
+    "instanceId": "4c6ffb6a43de9b2b044c6fa3f5c0bf301a99bf4433149d5bee873dd4bfe9dd32"
+  },
+  "id": "Uy8cJGcqvXMKwYXT",
+  "tags": []
+}

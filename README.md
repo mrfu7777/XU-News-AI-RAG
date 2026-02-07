@@ -105,7 +105,7 @@
 
 1.  **在 n8n 中**:
     *   创建一个 `Webhook` 节点 (Method: POST)。
-    *   记录下该 Webhook 的 URL (默认已预设: `https://n8n.myaigc.top/webhook/chat`)。
+    *   记录下该 Webhook 的 URL (默认已预设: `http://localhost:5678/webhook/chat`)。
     *   Webhook 接收的 Body 为 `{"body": {"question": "用户的问题"}}`。
     *   n8n 处理流程：Webhook -> HTTP Request (调用本系统 `/api/news/search`) -> IF (判断阈值 > 0.6) -> Ollama (生成回答) -> Respond to Webhook。
 2.  **在前端系统中**:

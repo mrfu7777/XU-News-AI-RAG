@@ -5,6 +5,7 @@ __pycache__/
 backend/venv/
 backend/.env
 backend/data/
+backend/.cache/
 
 # Node
 frontend/node_modules/

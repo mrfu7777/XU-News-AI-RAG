@@ -1,9 +1,27 @@
+import os
+
+# 模型与下载缓存放到 backend 目录，避免无权限写用户目录 .cache
+_BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
+_HF_CACHE = os.path.join(_BACKEND_DIR, ".cache", "huggingface")
+os.makedirs(_HF_CACHE, exist_ok=True)
+if "HF_HOME" not in os.environ:
+    os.environ["HF_HOME"] = os.path.join(_BACKEND_DIR, ".cache")
+if "HUGGINGFACE_HUB_CACHE" not in os.environ:
+    os.environ["HUGGINGFACE_HUB_CACHE"] = _HF_CACHE
+if "TRANSFORMERS_CACHE" not in os.environ:
+    os.environ["TRANSFORMERS_CACHE"] = _HF_CACHE
+
+# 在加载 vector_store（会从 Hugging Face 下载模型）之前设置代理，避免错误的 127.0.0.1:9
+# Clash 默认端口 7890，可通过环境变量 RAG_PROXY 覆盖
+_proxy = os.environ.get("RAG_PROXY", "http://127.0.0.1:7890")
+os.environ["HTTP_PROXY"] = _proxy
+os.environ["HTTPS_PROXY"] = _proxy
+
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from database import init_db, get_db, SessionLocal, NewsArticle
 from vector_store import vector_store
 from functools import wraps
-import os
 import requests
 import json
 
@@ -34,12 +52,15 @@ def login():
     if not data:
         return jsonify({'error': 'Missing JSON body'}), 400
 
-    username = data.get('username')
-    password = data.get('password')
+    username = (data.get('username') or '').strip()
+    password = (data.get('password') or '').strip()
+    print(f"[Login] attempt username={repr(username)} password_len={len(password)}")
 
     if username == ADMIN_USER and password == ADMIN_PASS:
+        print("[Login] success")
         return jsonify({'token': MOCK_TOKEN})
     else:
+        print(f"[Login] failed (expected user={repr(ADMIN_USER)})")
         return jsonify({'error': 'Invalid credentials'}), 401
 
 # --- 重点修改开始 ---
